@@ -7,7 +7,7 @@
  */
 import { Service, type Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-client-connection'
-import type { RpcResult } from '@deepseek-ai/dsh-host-apiproxy/api'
+import type { ConnectionRpcResult } from '@deepseek-ai/dsh-client-connection'
 
 const CHANNEL = '/plugin-center'
 
@@ -30,7 +30,7 @@ interface ConnectionHostSurface {
   readonly rpc: {
     handle(
       channel: string,
-      handler: (endpoint: string, payload: unknown) => Promise<RpcResult<unknown>>,
+      handler: (endpoint: string, payload: unknown) => Promise<ConnectionRpcResult<unknown>>,
     ): () => Promise<void>
   }
 }
@@ -59,7 +59,7 @@ function jsonResponse(value: unknown): Response {
  */
 function publishTransport(
   ctx: Context,
-  handler: (endpoint: string, payload: unknown) => Promise<RpcResult<unknown>>,
+  handler: (endpoint: string, payload: unknown) => Promise<ConnectionRpcResult<unknown>>,
 ): void {
   ctx.inject(['connection'], (connectionCtx) => {
     const surface = connectionCtx as unknown as {
@@ -91,7 +91,7 @@ function publishTransport(
 }
 
 /** Fold a thrown value into the RpcResult error branch (closed `internal` code). */
-function internal(message: string): RpcResult<unknown> {
+function internal(message: string): ConnectionRpcResult<unknown> {
   return { ok: false, error: { code: 'internal', message, details: {} } }
 }
 
@@ -100,7 +100,7 @@ export class PluginCenterRpc extends Service {
 
   constructor(ctx: Context) {
     super(ctx, 'pluginCenterRpc')
-    const handler = async (endpoint: string, payload: unknown): Promise<RpcResult<unknown>> => {
+    const handler = async (endpoint: string, payload: unknown): Promise<ConnectionRpcResult<unknown>> => {
       try {
         switch (endpoint) {
           case 'listInstalled':
